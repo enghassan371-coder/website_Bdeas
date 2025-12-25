@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحث بيانات الناخب</title>
+<style>
+body {font-family:tahoma;background:#f5f7fb;padding:20px}
+.card {background:#fff;border-radius:12px;padding:20px;max-width:500px;margin:auto}
+select,input,button {width:100%;padding:14px;margin-top:10px;border-radius:8px;border:1px solid #ccc;font-size:16px}
+button {background:#2563eb;color:white;border:none;cursor:pointer}
+button.reset {background:#e5e7eb;color:#000}
+.result {margin-top:15px;background:#f1f5f9;padding:15px;border-radius:10px}
+.result b {color:#2563eb}
+h3{text-align:center;margin-bottom:15px}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h3>ابحث عن بيانات الناخب</h3>
+
+<input id="record" placeholder="رقم السجل">
+<select id="gender">
+  <option value="">الجنس</option>
+  <option>الذكور</option>
+  <option>الإناث</option>
+</select>
+
+<select id="madhhab">
+  <option value="">المذهب الشخصي</option>
+  <option>شيعي</option>
+  <option>سني</option>
+</select>
+
+<button onclick="search()">بحث</button>
+<button class="reset" onclick="resetForm()">مسح</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsEkryRAZiTACfM7pDblnds84fsdQ-2e8W_lc-Q8rDmpacKhYTbOmgU62hWQ8a4jDKLw/exec"; 
+// ضع هنا رابط Web App الخاص بك
+
+function search() {
+  const record = document.getElementById("record").value.trim();
+  const gender = document.getElementById("gender").value;
+  const madhhab = document.getElementById("madhhab").value;
+
+  const params = new URLSearchParams({record, gender, personalMadhhab: madhhab});
+
+  fetch(${SCRIPT_URL}?${params.toString()})
+    .then(response => response.json())
+    .then(displayResults)
+    .catch(err => {
+      document.getElementById("output").innerHTML = "<div class='result'>❌ حدث خطأ أثناء البحث</div>";
+      console.error(err);
+    });
+}
+
+function displayResults(data) {
+  const output = document.getElementById("output");
+  if (!data || data.length === 0) {
+    output.innerHTML = "<div class='result'>❌ لا توجد نتيجة</div>";
+    return;
+  }
+
+  let html = "";
+  data.forEach(item => {
+    html += `<div class='result'>
+<b>الاسم:</b> ${item.name}<br>
+<b>الشهرة:</b> ${item.surname}<br>
+<b>اسم الأب:</b> ${item.father}<br>
+<b>اسم الأم:</b> ${item.mother}<br>
+<b>تاريخ الولادة:</b> ${item.birthdate}<br>
+<b>المذهب الشخصي:</b> ${item.personalMadhhab}<br>
+<b>الجنس:</b> ${item.gender}<br>
+<b>رقم السجل:</b> ${item.recordNumber}<br>
+<b>مذهب السجل:</b> ${item.madhhabRecord}<br>
+<b>البلدة/الحي:</b> ${item.town}<br>
+<b>القضاء:</b> ${item.district}<br>
+<b>المحافظة:</b> ${item.province}<br>
+<b>الدائرة:</b> ${item.circle}
+</div>`;
+  });
+  output.innerHTML = html;
+}
+
+function resetForm() {
+  document.getElementById("record").value = "";
+  document.getElementById("gender").value = "";
+  document.getElementById("madhhab").value = "";
+  document.getElementById("output").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
